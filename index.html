@@ -5,147 +5,188 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>英単語4択クイズアプリ</title>
 <style>
-  :root { --primary: #4f46e5; --primary-hover: #4338ca; --bg: #f3f4f6; --card: #ffffff; --text: #1f2937; --subtext: #6b7280; --correct: #10b981; --wrong: #ef4444; }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif; }
-  body { background-color: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
-  .app-container { background: var(--card); width: 100%; max-width: 480px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); overflow: hidden; }
-  .tabs { display: flex; border-bottom: 1px solid #e5e7eb; background: #f9fafb; }
-  .tab { flex: 1; padding: 14px; text-align: center; font-weight: bold; font-size: 14px; color: var(--subtext); cursor: pointer; border: none; background: none; }
-  .tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); background: var(--card); }
-  .content { padding: 24px; }
-  .hidden { display: none !important; }
-  .header-info { display: flex; justify-content: space-between; font-size: 13px; color: var(--subtext); margin-bottom: 16px; font-weight: 600; }
-  .word-box { background: #eef2ff; border-radius: 16px; padding: 32px 16px; text-align: center; margin-bottom: 20px; }
-  .word-text { font-size: 32px; font-weight: 800; color: var(--primary); }
-  .choices { display: flex; flex-direction: column; gap: 10px; }
-  .choice-btn { width: 100%; padding: 14px 16px; font-size: 16px; font-weight: 600; text-align: left; background: #fff; border: 2px solid #e5e7eb; border-radius: 12px; cursor: pointer; color: var(--text); }
-  .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: #f5f3ff; }
-  .choice-btn.correct { background: #ecfdf5; border-color: var(--correct); color: #065f46; }
-  .choice-btn.wrong { background: #fef2f2; border-color: var(--wrong); color: #991b1b; }
-  .feedback { margin-top: 16px; text-align: center; font-weight: bold; font-size: 16px; min-height: 24px; }
-  .next-btn { margin-top: 16px; width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
-  .result-box { text-align: center; padding: 20px 0; }
-  .score-text { font-size: 42px; font-weight: 800; color: var(--primary); margin: 12px 0; }
-  .add-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-  .input-field { padding: 12px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 15px; }
-  .add-btn { padding: 12px; background: var(--primary); color: white; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; }
-  .word-list { max-height: 260px; overflow-y: auto; border-top: 1px solid #e5e7eb; }
-  .word-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-bottom: 1px solid #f3f4f6; font-size: 14px; }
-  .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
-  .note { font-size: 12px; color: var(--subtext); margin-bottom: 12px; }
+  body { font-family: -apple-system, sans-serif; background: #f3f4f6; display: flex; justify-content: center; padding: 16px; margin: 0; color: #1f2937; }
+  .box { background: #fff; width: 100%; max-width: 460px; border-radius: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); overflow: hidden; }
+  .tabs { display: flex; border-bottom: 1px solid #e5e7eb; }
+  .tab { flex: 1; padding: 14px; border: none; background: #f9fafb; font-weight: bold; cursor: pointer; color: #6b7280; font-size: 14px; }
+  .tab.active { background: #fff; color: #4f46e5; border-bottom: 3px solid #4f46e5; }
+  .pad { padding: 20px; }
+  .hide { display: none !important; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: bold; color: #6b7280; margin-bottom: 8px; }
+  .combo { background: #fef3c7; color: #d97706; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+  .timer-bg { width: 100%; height: 6px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+  .timer-bar { height: 100%; width: 100%; background: #4f46e5; transition: width 0.1s linear, background 0.3s; }
+  .word-card { background: #eef2ff; border-radius: 14px; padding: 24px 16px; text-align: center; margin-bottom: 16px; }
+  .word { color: #4f46e5; font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+  .speak-btn { background: #fff; border: 1.5px solid #c7d2fe; color: #4f46e5; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .btn { display: block; width: 100%; padding: 13px 16px; margin: 8px 0; border: 2px solid #e5e7eb; border-radius: 12px; background: #fff; font-size: 15px; text-align: left; cursor: pointer; font-weight: bold; color: #1f2937; }
+  .btn.ok { background: #d1fae5; border-color: #10b981; color: #065f46; }
+  .btn.ng { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+  .next { width: 100%; padding: 14px; background: #4f46e5; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; margin-top: 12px; cursor: pointer; }
+  .share-btn { width: 100%; padding: 13px; background: #06c755; color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+  input { width: 100%; padding: 11px; margin-bottom: 8px; border: 1.5px solid #d1d5db; border-radius: 10px; box-sizing: border-box; font-size: 14px; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #f3f4f6; font-size: 14px; }
+  .del { background: #fee2e2; color: #dc2626; border: none; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
-<div class="app-container">
+<div class="box">
   <div class="tabs">
-    <button class="tab active" id="tab-quiz" onclick="switchTab('quiz')">4択クイズ</button>
-    <button class="tab" id="tab-manage" onclick="switchTab('manage')">単語を追加・編集</button>
+    <button class="tab active" id="t1" onclick="tab(1)">4択クイズ</button>
+    <button class="tab" id="t2" onclick="tab(2)">単語帳 (<span id="wcnt">読込中</span>)</button>
   </div>
-  <div id="quiz-view" class="content">
-    <div id="quiz-active">
-      <div class="header-info"><span id="progress-text">第 1 / 10 問</span><span id="score-badge">正解数: 0</span></div>
-      <div class="word-box"><div class="word-text" id="question-word">achieve</div></div>
-      <div class="choices" id="choices-container"></div>
-      <div class="feedback" id="feedback-text"></div>
-      <button class="next-btn hidden" id="next-btn" onclick="nextQuestion()">次の問題へ</button>
+  <div id="v1" class="pad">
+    <div id="play-area">
+      <div class="top-bar">
+        <span id="prog">第 1 / 10 問</span>
+        <span id="combo" class="combo hide">🔥 0 COMBO</span>
+        <span id="sc">正解: 0</span>
+      </div>
+      <div class="timer-bg"><div class="timer-bar" id="tbar"></div></div>
+      <div class="word-card">
+        <div class="word" id="qword">Loading...</div>
+        <button class="speak-btn" onclick="speak()">🔊 発音を聞く</button>
+      </div>
+      <div id="opts"></div>
+      <div id="msg" style="text-align:center;font-weight:bold;margin-top:10px;min-height:22px"></div>
+      <button class="next hide" id="nxt" onclick="next()">次の問題へ</button>
     </div>
-    <div id="quiz-result" class="result-box hidden">
-      <h2>クイズ終了！</h2>
-      <div class="score-text" id="final-score">10 / 10</div>
-      <p id="result-comment" style="color: var(--subtext); margin-bottom: 20px;">お疲れさまでした！</p>
-      <button class="next-btn" onclick="startQuiz()">もう一度挑戦する</button>
+    <div id="res-area" class="hide" style="text-align:center;padding:16px 0">
+      <h2 style="margin-bottom:8px">クイズ結果！</h2>
+      <div id="fscore" style="font-size:40px;font-weight:800;color:#4f46e5;margin:10px 0">8 / 10</div>
+      <p id="maxc" style="color:#d97706;font-weight:bold;margin-bottom:16px">最大コンボ: 5</p>
+      <button class="share-btn" onclick="share()">📤 結果をシェア・コピーする</button>
+      <button class="next" onclick="start()">もう一度挑戦する</button>
     </div>
   </div>
-  <div id="manage-view" class="content hidden">
-    <p class="note">※4択クイズを作るため、最低4単語以上登録してください。</p>
-    <div class="add-form">
-      <input type="text" id="new-en" class="input-field" placeholder="英単語（例: achieve）">
-      <input type="text" id="new-ja" class="input-field" placeholder="日本語の意味（例: 達成する）">
-      <button class="add-btn" onclick="addWord()">単語を追加する</button>
-    </div>
-    <div class="word-list" id="word-list"></div>
+  <div id="v2" class="pad hide">
+    <input id="ien" placeholder="英単語（例: challenge）">
+    <input id="ija" placeholder="日本語の意味（例: 挑戦）">
+    <button class="next" onclick="add()" style="margin-top:0">単語を追加する</button>
+    <input id="search" placeholder="🔍 単語を検索..." oninput="render()" style="margin-top:12px;background:#f9fafb">
+    <div id="list" style="margin-top:8px;max-height:280px;overflow-y:auto"></div>
   </div>
 </div>
 <script>
-  const defaultWords = [
-    { en: "achieve", ja: "〜を達成する" }, { en: "improve", ja: "〜を改善する、向上させる" },
-    { en: "environment", ja: "環境" }, { en: "opportunity", ja: "機会、チャンス" },
-    { en: "experience", ja: "経験" }, { en: "encourage", ja: "〜を励ます、勇気づける" },
-    { en: "provide", ja: "〜を提供する" }, { en: "necessary", ja: "必要な" },
-    { en: "knowledge", ja: "知識" }, { en: "available", ja: "利用できる、手に入る" }
-  ];
-  let words = JSON.parse(localStorage.getItem('myVocabWords')) || defaultWords;
-  let quizList = [], currentIndex = 0, score = 0, answered = false;
-  function saveWords() { localStorage.setItem('myVocabWords', JSON.stringify(words)); }
-  function switchTab(tab) {
-    document.getElementById('tab-quiz').classList.toggle('active', tab === 'quiz');
-    document.getElementById('tab-manage').classList.toggle('active', tab === 'manage');
-    document.getElementById('quiz-view').classList.toggle('hidden', tab !== 'quiz');
-    document.getElementById('manage-view').classList.toggle('hidden', tab !== 'manage');
-    if (tab === 'quiz') startQuiz(); else renderWordList();
+const backup = `achieve:〜を達成する|improve:〜を改善する|environment:環境|opportunity:機会、チャンス|experience:経験|encourage:〜を励ます|provide:〜を提供する|necessary:必要な|knowledge:知識|available:利用できる`.split('|').map(s=>{let p=s.split(':');return{e:p.at(0),j:p.at(1)};});
+let words = JSON.parse(localStorage.getItem('w_mega3')) || [];
+let q=[], idx=0, score=0, combo=0, maxCombo=0, done=false, timer=null, timeLeft=100;
+
+async function init(){
+  if(words.length < 100){
+    try {
+      const res = await fetch('https://githubusercontent.com');
+      const txt = await res.text();
+      const lines = txt.split('\n');
+      const picked = [];
+      for(let i=0; i<lines.length; i+=35){
+        let p = lines.at(i).split('\t');
+        let en = p.at(0);
+        let ja = p.at(1);
+        if(en && ja && /^[a-z]{4,12}$/.test(en)){
+          let mean = ja.split('/').at(0).split('、').at(0).replace(/〈.*?〉|《.*?》/g,'').trim();
+          if(mean && mean.length <= 18) picked.push({e:en, j:mean});
+        }
+        if(picked.length >= 1000) break;
+      }
+      if(picked.length >= 500){
+        words = words.concat(picked);
+        localStorage.setItem('w_mega3', JSON.stringify(words));
+      }
+    } catch(e) {}
   }
-  function shuffle(array) { return array.slice().sort(() => Math.random() - 0.5); }
-  function startQuiz() {
-    if (words.length < 4) { alert("単語を4つ以上登録してください！"); switchTab('manage'); return; }
-    document.getElementById('quiz-active').classList.remove('hidden');
-    document.getElementById('quiz-result').classList.add('hidden');
-    quizList = shuffle(words).slice(0, Math.min(10, words.length));
-    currentIndex = 0; score = 0; showQuestion();
+  if(words.length < 10) words = backup;
+  updateCnt(); start();
+}
+
+function updateCnt(){ document.getElementById('wcnt').innerText = words.length + '語'; }
+function tab(n){
+  clearInterval(timer);
+  document.getElementById('t1').className=n==1?'tab active':'tab';
+  document.getElementById('t2').className=n==2?'tab active':'tab';
+  document.getElementById('v1').className=n==1?'pad':'pad hide';
+  document.getElementById('v2').className=n==2?'pad':'pad hide';
+  n==1?start():render();
+}
+function speak(){
+  if(!('speechSynthesis' in window) || !q.at(idx)) return;
+  speechSynthesis.cancel();
+  let u = new SpeechSynthesisUtterance(q.at(idx).e);
+  u.lang = 'en-US'; u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+function start(){
+  updateCnt();
+  document.getElementById('play-area').className='';
+  document.getElementById('res-area').className='hide';
+  q=words.slice().sort(()=>Math.random()-0.5).slice(0,10);
+  idx=0; score=0; combo=0; maxCombo=0; show();
+}
+function startTimer(){
+  clearInterval(timer); timeLeft=100;
+  let bar=document.getElementById('tbar');
+  bar.style.width='100%'; bar.style.background='#4f46e5';
+  timer=setInterval(()=>{
+    timeLeft-=1; bar.style.width=timeLeft+'%';
+    if(timeLeft<30) bar.style.background='#ef4444';
+    if(timeLeft<=0){ clearInterval(timer); ans(null,false,q.at(idx).j,true); }
+  },100);
+}
+function show(){
+  done=false; let c=q.at(idx);
+  document.getElementById('prog').innerText=`第 ${idx+1} / ${q.length} 問`;
+  document.getElementById('sc').innerText=`正解: ${score}`;
+  let cb=document.getElementById('combo');
+  cb.className=combo>=2?'combo':'combo hide'; cb.innerText=`🔥 ${combo} COMBO`;
+  document.getElementById('qword').innerText=c.e;
+  document.getElementById('msg').innerText="";
+  document.getElementById('nxt').className="next hide";
+  let w=[];
+  while(w.length<3){
+    let r=words.at(Math.floor(Math.random()*words.length));
+    if(r.e!==c.e && !w.some(x=>x.j===r.j)) w.push(r);
   }
-  function showQuestion() {
-    answered = false;
-    const current = quizList[currentIndex];
-    document.getElementById('progress-text').textContent = `第 ${currentIndex + 1} / ${quizList.length} 問`;
-    document.getElementById('score-badge').textContent = `正解数: ${score}`;
-    document.getElementById('question-word').textContent = current.en;
-    document.getElementById('feedback-text').textContent = "";
-    document.getElementById('next-btn').classList.add('hidden');
-    const wrongChoices = shuffle(words.filter(w => w.en !== current.en)).slice(0, 3);
-    const options = shuffle([current, ...wrongChoices]);
-    const container = document.getElementById('choices-container');
-    container.innerHTML = "";
-    options.forEach(opt => {
-      const btn = document.createElement('button');
-      btn.className = 'choice-btn'; btn.textContent = opt.ja;
-      btn.onclick = () => checkAnswer(btn, opt.en === current.en, current.ja);
-      container.appendChild(btn);
-    });
+  let all=w.concat(c).sort(()=>Math.random()-0.5);
+  let box=document.getElementById('opts'); box.innerHTML="";
+  all.forEach(o=>{
+    let b=document.createElement('button'); b.className="btn"; b.innerText=o.j;
+    b.onclick=()=>ans(b,o.e===c.e,c.j,false); box.appendChild(b);
+  });
+  speak(); startTimer();
+}
+function ans(b,ok,cj,timeout){
+  if(done)return; done=true; clearInterval(timer);
+  document.querySelectorAll('.btn').forEach(x=>{if(x.innerText===cj)x.classList.add('ok');});
+  if(ok){
+    score++; combo++; if(combo>maxCombo)maxCombo=combo;
+    document.getElementById('sc').innerText=`正解: ${score}`;
+    let cb=document.getElementById('combo');
+    cb.className=combo>=2?'combo':'combo hide'; cb.innerText=`🔥 ${combo} COMBO`;
+    document.getElementById('msg').innerText="⭕ 正解！";
+    document.getElementById('msg').style.color="#10b981";
+  } else {
+    combo=0; document.getElementById('combo').className='combo hide';
+    if(b)b.classList.add('ng');
+    document.getElementById('msg').innerText=timeout?`⏰ 時間切れ！正解は「${cj}」`:`❌ 不正解… 正解は「${cj}」`;
+    document.getElementById('msg').style.color="#ef4444";
   }
-  function checkAnswer(selectedBtn, isCorrect, correctJa) {
-    if (answered) return; answered = true;
-    document.querySelectorAll('.choice-btn').forEach(btn => { btn.disabled = true; if (btn.textContent === correctJa) btn.classList.add('correct'); });
-    const feedback = document.getElementById('feedback-text');
-    if (isCorrect) { score++; document.getElementById('score-badge').textContent = `正解数: ${score}`; feedback.textContent = "⭕ 正解！"; feedback.style.color = "var(--correct)"; }
-    else { selectedBtn.classList.add('wrong'); feedback.textContent = `❌ 不正解… 正解は「${correctJa}」`; feedback.style.color = "var(--wrong)"; }
-    document.getElementById('next-btn').classList.remove('hidden');
-  }
-  function nextQuestion() { currentIndex++; if (currentIndex < quizList.length) showQuestion(); else showResult(); }
-  function showResult() {
-    document.getElementById('quiz-active').classList.add('hidden');
-    document.getElementById('quiz-result').classList.remove('hidden');
-    document.getElementById('final-score').textContent = `${score} / ${quizList.length}`;
-    const rate = score / quizList.length;
-    document.getElementById('result-comment').textContent = rate === 1 ? "完璧です！全問正解おめでとうございます🎉" : rate >= 0.7 ? "素晴らしい成績です！あと少しで完璧です✨" : "繰り返し解いて定着させましょう！";
-  }
-  function renderWordList() {
-    const listEl = document.getElementById('word-list'); listEl.innerHTML = "";
-    words.forEach((w, idx) => {
-      const item = document.createElement('div'); item.className = 'word-item';
-      item.innerHTML = `<div><strong>${w.en}</strong> : ${w.ja}</div><button class="del-btn" onclick="deleteWord(${idx})">削除</button>`;
-      listEl.appendChild(item);
-    });
-  }
-  function addWord() {
-    const en = document.getElementById('new-en').value.trim(); const ja = document.getElementById('new-ja').value.trim();
-    if (!en || !ja) return alert("英単語と意味の両方を入力してください。");
-    words.unshift({ en, ja }); saveWords();
-    document.getElementById('new-en').value = ""; document.getElementById('new-ja').value = ""; renderWordList();
-  }
-  function deleteWord(idx) {
-    if (words.length <= 4) return alert("4単語以下には削除できません。");
-    words.splice(idx, 1); saveWords(); renderWordList();
-  }
-  startQuiz();
-</script>
-</body>
-</html>
+  document.getElementById('nxt').className="next";
+}
+function next(){ idx++; if(idx<q.length)show(); else finish(); }
+function finish(){
+  document.getElementById('play-area').className='hide';
+  document.getElementById('res-area').className='';
+  document.getElementById('fscore').innerText=`${score} / ${q.length}`;
+  document.getElementById('maxc').innerText=`🔥 最大連続正解: ${maxCombo} コンボ`;
+}
+function share(){
+  let txt=`${words.length}語収録の英単語4択クイズで【${q.length}問中 ${score}問正解（最大${maxCombo}コンボ）】を達成しました！🔥\nあなたも挑戦してみよう👇\n${location.href}`;
+  if(navigator.share){ navigator.share({title:'英単語4択クイズ',text:txt}); }
+  else { navigator.clipboard.writeText(txt); alert('結果とURLをコピーしました！LINEやSNSに貼り付けてシェアできます✨'); }
+}
+function render(){
+  updateCnt();
+  let kw=(document.getElementById('search')?.value||'').toLowerCase();
+  let l=document.getElementById('list'); l.innerHTML="";
+  let filtered=words.filter(x=>x.e.includes(kw)||x.j.includes(kw)).slice(0,100);
+  filtered.forEach((x)=>{
