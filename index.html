@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>英単語4択クイズ</title>
 <style>
-  body { font-family: -apple-system, sans-serif; background: #f3f4f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; margin: 0; color: #1f2937; box-sizing: border-box; }
+  body { font-family: sans-serif; background: #f3f4f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; margin: 0; color: #1f2937; box-sizing: border-box; }
   .box { background: #fff; width: 100%; max-width: 440px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); padding: 24px; }
   .hide { display: none !important; }
   .top-bar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: bold; color: #6b7280; margin-bottom: 10px; }
@@ -30,9 +30,7 @@
       <span id="sc">正解: 0</span>
     </div>
     <div class="timer-bg"><div class="timer-bar" id="tbar"></div></div>
-    <div class="word-card">
-      <div class="word" id="qword">achieve</div>
-    </div>
+    <div class="word-card"><div class="word" id="qword">achieve</div></div>
     <div id="opts"></div>
     <div id="msg" style="text-align:center;font-weight:bold;margin-top:12px;min-height:22px"></div>
     <button class="next hide" id="nxt" onclick="next()">次の問題へ</button>
@@ -46,8 +44,110 @@
   </div>
 </div>
 <script>
-const raw = `ability:能力|abroad:海外へ|absent:欠席の|accept:受け入れる|accident:事故|achieve:達成する|active:積極的な|actual:実際の|adapt:適応する|add:加える|admire:感心する|admit:認める|adopt:採用する|advance:前進する|advantage:利点|advice:助言|affect:影響を与える|afford:余裕がある|agree:賛成する|ahead:前方に|aim:目指す|allow:許す|almost:ほとんど|alone:一人で|already:すでに|although:〜だけれども|amazing:驚くべき|amount:量、額|ancient:古代の|announce:発表する|another:もう一つの|anxious:心配して|anyway:とにかく|apart:離れて|apologize:謝る|appear:現れる|apply:申し込む|appoint:任命する|appreciate:感謝する|approach:近づく|appropriate:適切な|approve:賛成する|argue:議論する|arise:生じる|arrange:手配する|arrest:逮捕する|arrive:到着する|article:記事|artificial:人工の|ashamed:恥ずかしい|aside:脇に|asleep:眠って|aspect:側面|assist:手伝う|assume:思い込む|attach:取り付ける|attack:攻撃する|attempt:試みる|attend:出席する|attention:注意|attitude:態度|attract:引きつける|audience:観客|author:著者|available:利用できる|average:平均の|avoid:避ける|awake:目を覚まして|award:賞|aware:気づいている|awful:ひどい|background:背景|balance:均衡|ban:禁止する|basic:基本的な|battle:戦い|beat:打ち負かす|behavior:行動|belief:信念|belong:所属する|below:〜の下に|beneath:〜の下に|benefit:利益|besides:そのうえ|bet:賭ける|beyond:〜を越えて|billion:10億|blame:非難する|blind:目の見えない|block:妨げる|board:板、委員会|boast:自慢する|border:国境|borrow:借りる|bother:悩ます|bottom:底|branch:枝、支店|brave:勇敢な|breath:息|brief:短い|bright:明るい|brilliant:素晴らしい|broad:幅広い|broadcast:放送する|budget:予算|burn:燃える|bury:埋める|business:仕事|calm:落ち着いた|campaign:運動|cancel:取り消す|candidate:候補者|capable:能力がある|capacity:容量、能力|capital:首都、資本|capture:捕らえる|careful:注意深い|case:場合|cast:投げる|casual:気楽な|catch:捕まえる|cause:原因|celebrate:祝う|central:中心の|century:世紀|ceremony:儀式|certain:確かな|challenge:挑戦|chance:機会|change:変化|character:性格、文字|charge:料金、責任|chase:追いかける|cheap:安い|cheat:だます|cheer:応援する|chemical:化学の|chief:主な|choice:選択|choose:選ぶ|citizen:市民|civil:市民の|claim:主張する|clear:明らかな|clever:賢い|climate:気候|climb:登る|close:近い、閉じる|cloth:布|collect:集める|college:大学|combine:結合する|comfort:快適さ|comfortable:快適な|command:命令する|common:共通の|communicate:意思疎通する|community:地域社会|company:会社、仲間|compare:比較する|compete:競争する|complain:不平を言う|complete:完全な|complex:複雑な|concentrate:集中する|concept:概念|concern:心配、関心|conclude:結論づける|condition:状態|conduct:行う|confident:自信がある|confirm:確認する|conflict:対立|confuse:混乱させる|connect:つなぐ|conscious:意識している|consequence:結果|consider:よく考える|consist:成り立つ|constant:絶え間ない|construct:建設する|consult:相談する|consume:消費する|contact:連絡|contain:含む|contemporary:現代の|content:内容、満足して|context:文脈|continue:続ける|contract:契約|contrast:対比|contribute:貢献する|control:制御する|convenient:便利な|conversation:会話|convince:納得させる|cooperate:協力する|cope:うまく対処する|correct:正しい|cost:費用がかかる|count:数える|courage:勇気|course:進路、講座|court:裁判所、コート|cover:覆う|create:創造する|creative:創造的な|creature:生き物|credit:信用|crime:犯罪|crisis:危機|critical:批判的な、重要な|criticize:批判する|crop:作物|crowd:群衆|crucial:極めて重要な|cruel:残酷な|culture:文化|cure:治療する|curious:好奇心が強い|current:現在の|custom:習慣|customer:客|damage:損害|danger:危険|dare:あえて〜する|deal:扱う|debate:討論|decade:10年間|decide:決心する|declare:宣言する|decline:減少する、断る|decorate:飾る|decrease:減少する|deep:深い|defeat:打ち負かす|defend:守る|define:定義する|definite:明確な|degree:程度、学位|delay:遅らせる|delete:削除する|delight:喜び|deliver:配達する|demand:要求する|demonstrate:証明する|deny:否定する|depart:出発する|depend:頼る|depress:落ち込ませる|describe:描写する|desert:砂漠、見捨てる|deserve:値する|design:設計する|desire:強く望む|despite:〜にもかかわらず|destroy:破壊する|detail:詳細|detect:発見する|determine:決定する|develop:発達させる|device:装置|devote:捧げる|dialogue:対話|differ:異なる|difference:違い|difficult:難しい|dig:掘る|direct:直接の|direction:方向|disappear:消える|disappoint:失望させる|disaster:災害|discover:発見する|discuss:議論する|disease:病気|dismiss:解雇する|display:展示する|distance:距離|distant:遠い|distinct:明確に異なる|distinguish:区別する|distribute:分配する|district:地区|divide:分ける|domestic:国内の、家庭の|dominate:支配する|double:2倍の|doubt:疑う|dozen:1ダース|dramatic:劇的な|draw:描く、引く|dread:恐れる|drop:落とす|drown:溺れる|due:予定された|dull:退屈な|duty:義務|eager:熱心な|earn:稼ぐ|earth:地球|economic:経済の|economy:経済|edge:端|educate:教育する|education:教育|effect:効果|effective:効果的な|efficient:効率的な|effort:努力|elderly:年配の|elect:選出する|electric:電気の|element:要素|eliminate:取り除く|embarrass:恥ずかしい思いをさせる|emerge:現れる|emotion:感情|emphasis:強調|emphasize:強調する|employ:雇う|empty:空の|enable:可能にする|encounter:遭遇する|encourage:励ます|enemy:敵|energy:エネルギー|engage:従事する|engine:エンジン|enhance:高める|enjoy:楽しむ|enormous:巨大な|enough:十分な|ensure:確実にする|enter:入る|entire:全体の|environment:環境|equal:等しい|equipment:設備|escape:逃げる|especially:特に|essential:不可欠な|establish:設立する|estimate:見積もる|evaluate:評価する|even:〜でさえ|event:出来事|eventually:結局|evidence:証拠|evil:悪い|exact:正確な|examine:調査する|example:例|exceed:超える|excellent:優れた|except:〜を除いて|exchange:交換する|excite:興奮させる|excuse:言い訳|exercise:運動|exhaust:疲れ果てさせる|exhibit:展示する|exist:存在する|expand:拡大する|expect:期待する|expense:費用|expensive:高価な|experience:経験|experiment:実験|expert:専門家|explain:説明する|explode:爆発する|explore:探検する|export:輸出する|expose:さらす|express:表現する|extend:広げる|extent:程度|extra:余分な|extreme:極端な|facility:施設|fact:事実|factor:要因|fail:失敗する|fair:公平な|faith:信頼、信仰|fall:落ちる|false:誤った|familiar:よく知られた|famous:有名な|far:遠い|fascinate:魅了する|fashion:流行|fasten:締める|fat:太った|fate:運命|fault:欠点、責任|favor:好意|favorite:お気に入りの|fear:恐れ|feature:特徴|feed:食べ物を与える|feel:感じる|fellow:仲間|female:女性の|fence:柵|festival:祭り|fever:熱|few:ほとんどない|field:野原、分野|fierce:激しい|fight:戦う|figure:数字、人物|fill:満たす|final:最後の|finance:財政|find:見つける|fine:素晴らしい|finger:指|finish:終える|fire:火|firm:会社、固い|fit:合う|fix:修理する|flag:旗|flame:炎|flash:ひらめき|flat:平らな|flavor:風味|flee:逃げる|flexible:柔軟な|flight:飛行|float:浮かぶ|flood:洪水|floor:床|flour:小麦粉|flow:流れる|flower:花|fluent:流暢な|fly:飛ぶ|focus:焦点を合わせる|fold:折る|follow:従う|fond:好んで|food:食べ物|fool:愚か者|forbid:禁じる|force:力、強いる|forecast:予報|foreign:外国の|forest:森|forever:永遠に|forget:忘れる|forgive:許す|form:形、形成する|formal:正式な|former:前の|fortunate:幸運な|fortune:幸運、財産|forward:前方へ|found:設立する|frame:枠|frank:率直な|free:自由な|freeze:凍る|frequent:頻繁な|fresh:新鮮な|friend:友達|frighten:怖がらせる|front:正面|fruit:果物|fuel:燃料|fulfill:果たす|full:いっぱいの|fun:楽しみ|function:機能|fund:資金|fundamental:基本的な|funeral:葬式|funny:おかしい|furniture:家具|further:さらに遠くへ|future:未来|gain:得る|gallery:美術館|game:試合|gap:隙間、格差|garage:車庫|garden:庭|gas:ガス|gate:門|gather:集める|general:一般的な|generate:生み出す|generation:世代|generous:気前のよい|genius:天才|gentle:優しい|genuine:本物の|geography:地理|gesture:身振り|giant:巨大な|gift:贈り物、才能|glance:ちらっと見る|global:世界的な|glory:栄光|goal:目標|goods:商品|govern:統治する|government:政府|grab:つかむ|grace:優雅さ|grade:等級、成績|gradual:徐々の|graduate:卒業する|grain:穀物|grand:壮大な|grant:与える|grasp:理解する、つかむ|grateful:感謝している|grave:墓、重大な|great:偉大な|greed:貪欲|greet:挨拶する|grief:深い悲しみ|ground:地面|group:集団|grow:成長する|guarantee:保証する|guard:守る|guess:推測する|guest:客|guide:案内する|guilty:有罪の|habit:習慣|handle:扱う|handsome:ハンサムな|hang:掛ける|happen:起こる|happy:幸せな|harbor:港|hard:硬い、難しい|harm:害|harvest:収穫|haste:急ぎ|hate:憎む|have:持っている|head:頭、向かう|heal:治す|health:健康|hear:聞く|heart:心、心臓|heat:熱|heavy:重い|height:高さ|help:助ける|hesitate:ためらう|hide:隠す|high:高い|highlight:強調する|hire:雇う|history:歴史|hit:打つ|hold:持つ、開催する|hole:穴|holiday:休日|holy:神聖な|home:家|honest:正直な|honor:名誉|hope:希望|horizon:地平線|horrible:恐ろしい|host:主人|huge:巨大な|human:人間|humble:謙虚な|humor:ユーモア|hunt:狩る|hurry:急ぐ|hurt:傷つける|husband:夫`;
+const raw = `
+ability:能力|abroad:海外へ|absent:欠席の|accept:受け入れる|accident:事故|achieve:達成する|active:積極的な|actual:実際の|adapt:適応する|add:加える|
+admire:感心する|admit:認める|adopt:採用する|advance:前進する|advantage:利点|advice:助言|affect:影響を与える|afford:余裕がある|agree:賛成する|ahead:前方に|
+aim:目指す|allow:許す|almost:ほとんど|alone:一人で|already:すでに|although:〜だけれども|amazing:驚くべき|amount:量、額|ancient:古代の|announce:発表する|
+another:もう一つの|anxious:心配して|anyway:とにかく|apart:離れて|apologize:謝る|appear:現れる|apply:申し込む|appoint:任命する|appreciate:感謝する|approach:近づく|
+appropriate:適切な|approve:賛成する|argue:議論する|arise:生じる|arrange:手配する|arrest:逮捕する|arrive:到着する|article:記事|artificial:人工の|ashamed:恥ずかしい|
+aside:脇に|asleep:眠って|aspect:側面|assist:手伝う|assume:思い込む|attach:取り付ける|attack:攻撃する|attempt:試みる|attend:出席する|attention:注意|
+attitude:態度|attract:引きつける|audience:観客|author:著者|available:利用できる|average:平均の|avoid:避ける|awake:目を覚まして|award:賞|aware:気づいている|
+awful:ひどい|background:背景|balance:均衡|ban:禁止する|basic:基本的な|battle:戦い|beat:打ち負かす|behavior:行動|belief:信念|belong:所属する|
+below:〜の下に|beneath:〜の下に|benefit:利益|besides:そのうえ|bet:賭ける|beyond:〜を越えて|billion:10億|blame:非難する|blind:目の見えない|block:妨げる|
+board:板、委員会|boast:自慢する|border:国境|borrow:借りる|bother:悩ます|bottom:底|branch:枝、支店|brave:勇敢な|breath:息|brief:短い|
+bright:明るい|brilliant:素晴らしい|broad:幅広い|broadcast:放送する|budget:予算|burn:燃える|bury:埋める|business:仕事|calm:落ち着いた|campaign:運動|
+cancel:取り消す|candidate:候補者|capable:能力がある|capacity:容量、能力|capital:首都、資本|capture:捕らえる|careful:注意深い|case:場合|cast:投げる|casual:気楽な|
+catch:捕まえる|cause:原因|celebrate:祝う|central:中心の|century:世紀|ceremony:儀式|certain:確かな|challenge:挑戦|chance:機会|change:変化|
+character:性格、文字|charge:料金、責任|chase:追いかける|cheap:安い|cheat:だます|cheer:応援する|chemical:化学の|chief:主な|choice:選択|choose:選ぶ|
+citizen:市民|civil:市民の|claim:主張する|clear:明らかな|clever:賢い|climate:気候|climb:登る|close:近い、閉じる|cloth:布|collect:集める|
+college:大学|combine:結合する|comfort:快適さ|comfortable:快適な|command:命令する|common:共通の|communicate:意思疎通する|community:地域社会|company:会社、仲間|compare:比較する|
+compete:競争する|complain:不平を言う|complete:完全な|complex:複雑な|concentrate:集中する|concept:概念|concern:心配、関心|conclude:結論づける|condition:状態|conduct:行う|
+confident:自信がある|confirm:確認する|conflict:対立|confuse:混乱させる|connect:つなぐ|conscious:意識している|consequence:結果|consider:よく考える|consist:成り立つ|constant:絶え間ない|
+construct:建設する|consult:相談する|consume:消費する|contact:連絡|contain:含む|contemporary:現代の|content:内容、満足して|context:文脈|continue:続ける|contract:契約|
+contrast:対比|contribute:貢献する|control:制御する|convenient:便利な|conversation:会話|convince:納得させる|cooperate:協力する|cope:うまく対処する|correct:正しい|cost:費用がかかる|
+count:数える|courage:勇気|course:進路、講座|court:裁判所、コート|cover:覆う|create:創造する|creative:創造的な|creature:生き物|credit:信用|crime:犯罪|
+crisis:危機|critical:批判的な、重要な|criticize:批判する|crop:作物|crowd:群衆|crucial:極めて重要な|cruel:残酷な|culture:文化|cure:治療する|curious:好奇心が強い|
+current:現在の|custom:習慣|customer:客|damage:損害|danger:危険|dare:あえて〜する|deal:扱う|debate:討論|decade:10年間|decide:決心する|
+declare:宣言する|decline:減少する、断る|decorate:飾る|decrease:減少する|deep:深い|defeat:打ち負かす|defend:守る|define:定義する|definite:明確な|degree:程度、学位|
+delay:遅らせる|delete:削除する|delight:喜び|deliver:配達する|demand:要求する|demonstrate:証明する|deny:否定する|depart:出発する|depend:頼る|depress:落ち込ませる|
+describe:描写する|desert:砂漠、見捨てる|deserve:値する|design:設計する|desire:強く望む|despite:〜にもかかわらず|destroy:破壊する|detail:詳細|detect:発見する|determine:決定する|
+develop:発達させる|device:装置|devote:捧げる|dialogue:対話|differ:異なる|difference:違い|difficult:難しい|dig:掘る|direct:直接の|direction:方向|
+disappear:消える|disappoint:失望させる|disaster:災害|discover:発見する|discuss:議論する|disease:病気|dismiss:解雇する|display:展示する|distance:距離|distant:遠い|
+distinct:明確に異なる|distinguish:区別する|distribute:分配する|district:地区|divide:分ける|domestic:国内の、家庭の|dominate:支配する|double:2倍の|doubt:疑う|dozen:1ダース|
+dramatic:劇的な|draw:描く、引く|dread:恐れる|drop:落とす|drown:溺れる|due:予定された|dull:退屈な|duty:義務|eager:熱心な|earn:稼ぐ
+`.trim().replace(/\n/g,'');
 const words = raw.split('|').map(s=>{let p=s.split(':');return{e:p.at(0),j:p.at(1)};});
 let q=[], idx=0, score=0, combo=0, maxCombo=0, done=false, timer=null, timeLeft=100;
 
 function start(){
+  document.getElementById('play-area').className='';
+  document.getElementById('res-area').className='hide';
+  q=words.slice().sort(()=>Math.random()-0.5).slice(0,10);
+  idx=0; score=0; combo=0; maxCombo=0; show();
+}
+function startTimer(){
+  clearInterval(timer); timeLeft=100;
+  let bar=document.getElementById('tbar');
+  bar.style.width='100%'; bar.style.background='#4f46e5';
+  timer=setInterval(()=>{
+    timeLeft-=1; bar.style.width=timeLeft+'%';
+    if(timeLeft<30) bar.style.background='#ef4444';
+    if(timeLeft<=0){ clearInterval(timer); ans(null,false,q.at(idx).j,true); }
+  },100);
+}
+function show(){
+  done=false; let c=q.at(idx);
+  document.getElementById('prog').innerText=`第 ${idx+1} / ${q.length} 問`;
+  document.getElementById('sc').innerText=`正解: ${score}`;
+  let cb=document.getElementById('combo');
+  cb.className=combo>=2?'combo':'combo hide'; cb.innerText=`🔥 ${combo} COMBO`;
+  document.getElementById('qword').innerText=c.e;
+  document.getElementById('msg').innerText="";
+  document.getElementById('nxt').className="next hide";
+  let w=[];
+  while(w.length<3){
+    let r=words.at(Math.floor(Math.random()*words.length));
+    if(r.e!==c.e && !w.some(x=>x.j===r.j)) w.push(r);
+  }
+  let all=w.concat(c).sort(()=>Math.random()-0.5);
+  let box=document.getElementById('opts'); box.innerHTML="";
+  all.forEach(o=>{
+    let b=document.createElement('button'); b.className="btn"; b.innerText=o.j;
+    b.onclick=()=>ans(b,o.e===c.e,c.j,false); box.appendChild(b);
+  });
+  startTimer();
+}
+function ans(b,ok,cj,timeout){
+  if(done)return; done=true; clearInterval(timer);
+  document.querySelectorAll('.btn').forEach(x=>{if(x.innerText===cj)x.classList.add('ok');});
+  if(ok){
+    score++; combo++; if(combo>maxCombo)maxCombo=combo;
+    document.getElementById('sc').innerText=`正解: ${score}`;
+    let cb=document.getElementById('combo');
+    cb.className=combo>=2?'combo':'combo hide'; cb.innerText=`🔥 ${combo} COMBO`;
+    document.getElementById('msg').innerText="⭕ 正解！";
+    document.getElementById('msg').style.color="#10b981";
+  } else {
+    combo=0; document.getElementById('combo').className='combo hide';
+    if(b)b.classList.add('ng');
+    document.getElementById('msg').innerText=timeout?`⏰ 時間切れ！正解は「${cj}」`:`❌ 不正解… 正解は「${cj}」`;
+    document.getElementById('msg').style.color="#ef4444";
+  }
+  document.getElementById('nxt').className="next";
+}
+function next(){ idx++; if(idx<q.length)show(); else finish(); }
+function finish(){
+  document.getElementById('play-area').className='hide';
+  document.getElementById('res-area').className='';
+  document.getElementById('fscore').innerText=`${score} / ${q.length}`;
+  document.getElementById('maxc').innerText=`🔥 最大連続正解: ${maxCombo} コンボ`;
+}
+function share(){
+  let txt=`全300語収録の英単語4択クイズで【${q.length}問中 ${score}問正解（最大${maxCombo}コンボ）】を達成しました！🔥\nあなたも挑戦してみよう👇\n${location.href}`;
+  if(navigator.share){ navigator.share({title:'英単語4択クイズ',text:txt}); }
+  else { navigator.clipboard.writeText(txt); alert('結果とURLをコピーしました！LINEやSNSに貼り付けてシェアできます✨'); }
+}
+start();
+</script>
+</body>
+</html>
