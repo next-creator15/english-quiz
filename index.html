@@ -18,16 +18,11 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif; }
   body { background-color: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
   .app-container { background: var(--card); width: 100%; max-width: 480px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); overflow: hidden; }
-  
-  /* タブ切り替え */
   .tabs { display: flex; border-bottom: 1px solid #e5e7eb; background: #f9fafb; }
   .tab { flex: 1; padding: 14px; text-align: center; font-weight: bold; font-size: 14px; color: var(--subtext); cursor: pointer; border: none; background: none; transition: 0.2s; }
   .tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); background: var(--card); }
-
   .content { padding: 24px; }
   .hidden { display: none !important; }
-
-  /* クイズ画面 */
   .header-info { display: flex; justify-content: space-between; font-size: 13px; color: var(--subtext); margin-bottom: 16px; font-weight: 600; }
   .word-box { background: #eef2ff; border-radius: 16px; padding: 32px 16px; text-align: center; margin-bottom: 20px; }
   .word-text { font-size: 32px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; }
@@ -37,16 +32,11 @@
   .choice-btn.correct { background: #ecfdf5; border-color: var(--correct); color: #065f46; }
   .choice-btn.wrong { background: #fef2f2; border-color: var(--wrong); color: #991b1b; }
   .choice-btn:disabled { cursor: default; }
-
   .feedback { margin-top: 16px; text-align: center; font-weight: bold; font-size: 16px; min-height: 24px; }
   .next-btn { margin-top: 16px; width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
   .next-btn:hover { background: var(--primary-hover); }
-
-  /* 結果画面 */
   .result-box { text-align: center; padding: 20px 0; }
   .score-text { font-size: 42px; font-weight: 800; color: var(--primary); margin: 12px 0; }
-
-  /* 単語管理画面 */
   .add-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
   .input-field { padding: 12px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 15px; }
   .input-field:focus { outline: none; border-color: var(--primary); }
@@ -61,19 +51,18 @@
 
 <div class="app-container">
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('quiz')">4択クイズ</button>
-    <button class="tab" onclick="switchTab('manage')">単語を追加・編集</button>
+    <button id="tab-quiz" class="tab active" onclick="switchTab('quiz')">4択クイズ</button>
+    <button id="tab-manage" class="tab" onclick="switchTab('manage')">単語を追加・編集</button>
   </div>
 
-  <!-- クイズ画面 -->
   <div id="quiz-view" class="content">
     <div id="quiz-active">
       <div class="header-info">
-        <span id="progress-text">第 1 / 5 問</span>
+        <span id="progress-text">第 1 / 10 問</span>
         <span id="score-badge">正解数: 0</span>
       </div>
       <div class="word-box">
-        <div class="word-text" id="question-word">apple</div>
+        <div class="word-text" id="question-word">achieve</div>
       </div>
       <div class="choices" id="choices-container"></div>
       <div class="feedback" id="feedback-text"></div>
@@ -82,13 +71,12 @@
 
     <div id="quiz-result" class="result-box hidden">
       <h2>クイズ終了！</h2>
-      <div class="score-text" id="final-score">4 / 5</div>
+      <div class="score-text" id="final-score">0 / 10</div>
       <p id="result-comment" style="color: var(--subtext); margin-bottom: 20px;">お疲れさまでした！</p>
       <button class="next-btn" onclick="startQuiz()">もう一度挑戦する</button>
     </div>
   </div>
 
-  <!-- 単語管理画面 -->
   <div id="manage-view" class="content hidden">
     <p class="note">※4択クイズを作るため、最低4単語以上登録してください。</p>
     <div class="add-form">
@@ -101,7 +89,6 @@
 </div>
 
 <script>
-  // 初期データ（高校受験〜高校基礎レベルの英単語）
   const defaultWords = [
     { en: "achieve", ja: "〜を達成する" },
     { en: "improve", ja: "〜を改善する、向上させる" },
@@ -126,14 +113,15 @@
   }
 
   function switchTab(tab) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-quiz').classList.remove('active');
+    document.getElementById('tab-manage').classList.remove('active');
     if (tab === 'quiz') {
-      document.querySelectorAll('.tab')[0].classList.add('active');
+      document.getElementById('tab-quiz').classList.add('active');
       document.getElementById('quiz-view').classList.remove('hidden');
       document.getElementById('manage-view').classList.add('hidden');
       startQuiz();
     } else {
-      document.querySelectorAll('.tab')[1].classList.add('active');
+      document.getElementById('tab-manage').classList.add('active');
       document.getElementById('quiz-view').classList.add('hidden');
       document.getElementById('manage-view').classList.remove('hidden');
       renderWordList();
@@ -167,7 +155,6 @@
     document.getElementById('feedback-text').textContent = "";
     document.getElementById('next-btn').classList.add('hidden');
 
-    // 不正解の選択肢を3つランダム抽出
     const wrongChoices = shuffle(words.filter(w => w.en !== current.en)).slice(0, 3);
     const options = shuffle([current, ...wrongChoices]);
 
@@ -185,13 +172,10 @@
   function checkAnswer(selectedBtn, isCorrect, correctJa) {
     if (answered) return;
     answered = true;
-
     const buttons = document.querySelectorAll('.choice-btn');
     buttons.forEach(btn => {
       btn.disabled = true;
-      if (btn.textContent === correctJa) {
-        btn.classList.add('correct');
-      }
+      if (btn.textContent === correctJa) btn.classList.add('correct');
     });
 
     const feedback = document.getElementById('feedback-text');
@@ -205,24 +189,19 @@
       feedback.textContent = `❌ 不正解… 正解は「${correctJa}」`;
       feedback.style.color = "var(--wrong)";
     }
-
     document.getElementById('next-btn').classList.remove('hidden');
   }
 
   function nextQuestion() {
     currentIndex++;
-    if (currentIndex < quizList.length) {
-      showQuestion();
-    } else {
-      showResult();
-    }
+    if (currentIndex < quizList.length) showQuestion();
+    else showResult();
   }
 
   function showResult() {
     document.getElementById('quiz-active').classList.add('hidden');
     document.getElementById('quiz-result').classList.remove('hidden');
     document.getElementById('final-score').textContent = `${score} / ${quizList.length}`;
-    
     const rate = score / quizList.length;
     let comment = "繰り返し解いて定着させましょう！";
     if (rate === 1) comment = "完璧です！全問正解おめでとうございます🎉";
@@ -236,5 +215,9 @@
     words.forEach((w, idx) => {
       const item = document.createElement('div');
       item.className = 'word-item';
-      item.innerHTML = `
-        <div><strong>${w.en}</strong> : ${w.ja}</div>
+      item.innerHTML = `<div><strong>${w.en}</strong> : ${w.ja}</div><button class="del-btn" onclick="deleteWord(${idx})">削除</button>`;
+      listEl.appendChild(item);
+    });
+  }
+
+  function addWord() {
