@@ -33,7 +33,7 @@
 <div class="box">
   <div class="tabs">
     <button class="tab active" id="t1" onclick="tab(1)">4択クイズ</button>
-    <button class="tab" id="t2" onclick="tab(2)">単語帳 (<span id="wcnt">読込中</span>)</button>
+    <button class="tab" id="t2" onclick="tab(2)">単語帳 (<span id="wcnt">500語</span>)</button>
   </div>
   <div id="v1" class="pad">
     <div id="play-area">
@@ -44,7 +44,7 @@
       </div>
       <div class="timer-bg"><div class="timer-bar" id="tbar"></div></div>
       <div class="word-card">
-        <div class="word" id="qword">Loading...</div>
+        <div class="word" id="qword">achieve</div>
         <button class="speak-btn" onclick="speak()">🔊 発音を聞く</button>
       </div>
       <div id="opts"></div>
@@ -68,125 +68,3 @@
   </div>
 </div>
 <script>
-const backup = `achieve:〜を達成する|improve:〜を改善する|environment:環境|opportunity:機会、チャンス|experience:経験|encourage:〜を励ます|provide:〜を提供する|necessary:必要な|knowledge:知識|available:利用できる`.split('|').map(s=>{let p=s.split(':');return{e:p.at(0),j:p.at(1)};});
-let words = JSON.parse(localStorage.getItem('w_mega3')) || [];
-let q=[], idx=0, score=0, combo=0, maxCombo=0, done=false, timer=null, timeLeft=100;
-
-async function init(){
-  if(words.length < 100){
-    try {
-      const res = await fetch('https://githubusercontent.com');
-      const txt = await res.text();
-      const lines = txt.split('\n');
-      const picked = [];
-      for(let i=0; i<lines.length; i+=35){
-        let p = lines.at(i).split('\t');
-        let en = p.at(0);
-        let ja = p.at(1);
-        if(en && ja && /^[a-z]{4,12}$/.test(en)){
-          let mean = ja.split('/').at(0).split('、').at(0).replace(/〈.*?〉|《.*?》/g,'').trim();
-          if(mean && mean.length <= 18) picked.push({e:en, j:mean});
-        }
-        if(picked.length >= 1000) break;
-      }
-      if(picked.length >= 500){
-        words = words.concat(picked);
-        localStorage.setItem('w_mega3', JSON.stringify(words));
-      }
-    } catch(e) {}
-  }
-  if(words.length < 10) words = backup;
-  updateCnt(); start();
-}
-
-function updateCnt(){ document.getElementById('wcnt').innerText = words.length + '語'; }
-function tab(n){
-  clearInterval(timer);
-  document.getElementById('t1').className=n==1?'tab active':'tab';
-  document.getElementById('t2').className=n==2?'tab active':'tab';
-  document.getElementById('v1').className=n==1?'pad':'pad hide';
-  document.getElementById('v2').className=n==2?'pad':'pad hide';
-  n==1?start():render();
-}
-function speak(){
-  if(!('speechSynthesis' in window) || !q.at(idx)) return;
-  speechSynthesis.cancel();
-  let u = new SpeechSynthesisUtterance(q.at(idx).e);
-  u.lang = 'en-US'; u.rate = 0.95;
-  speechSynthesis.speak(u);
-}
-function start(){
-  updateCnt();
-  document.getElementById('play-area').className='';
-  document.getElementById('res-area').className='hide';
-  q=words.slice().sort(()=>Math.random()-0.5).slice(0,10);
-  idx=0; score=0; combo=0; maxCombo=0; show();
-}
-function startTimer(){
-  clearInterval(timer); timeLeft=100;
-  let bar=document.getElementById('tbar');
-  bar.style.width='100%'; bar.style.background='#4f46e5';
-  timer=setInterval(()=>{
-    timeLeft-=1; bar.style.width=timeLeft+'%';
-    if(timeLeft<30) bar.style.background='#ef4444';
-    if(timeLeft<=0){ clearInterval(timer); ans(null,false,q.at(idx).j,true); }
-  },100);
-}
-function show(){
-  done=false; let c=q.at(idx);
-  document.getElementById('prog').innerText=`第 ${idx+1} / ${q.length} 問`;
-  document.getElementById('sc').innerText=`正解: ${score}`;
-  let cb=document.getElementById('combo');
-  cb.className=combo>=2?'combo':'combo hide'; cb.innerText=`🔥 ${combo} COMBO`;
-  document.getElementById('qword').innerText=c.e;
-  document.getElementById('msg').innerText="";
-  document.getElementById('nxt').className="next hide";
-  let w=[];
-  while(w.length<3){
-    let r=words.at(Math.floor(Math.random()*words.length));
-    if(r.e!==c.e && !w.some(x=>x.j===r.j)) w.push(r);
-  }
-  let all=w.concat(c).sort(()=>Math.random()-0.5);
-  let box=document.getElementById('opts'); box.innerHTML="";
-  all.forEach(o=>{
-    let b=document.createElement('button'); b.className="btn"; b.innerText=o.j;
-    b.onclick=()=>ans(b,o.e===c.e,c.j,false); box.appendChild(b);
-  });
-  speak(); startTimer();
-}
-function ans(b,ok,cj,timeout){
-  if(done)return; done=true; clearInterval(timer);
-  document.querySelectorAll('.btn').forEach(x=>{if(x.innerText===cj)x.classList.add('ok');});
-  if(ok){
-    score++; combo++; if(combo>maxCombo)maxCombo=combo;
-    document.getElementById('sc').innerText=`正解: ${score}`;
-    let cb=document.getElementById('combo');
-    cb.className=combo>=2?'combo':'combo hide'; cb.innerText=`🔥 ${combo} COMBO`;
-    document.getElementById('msg').innerText="⭕ 正解！";
-    document.getElementById('msg').style.color="#10b981";
-  } else {
-    combo=0; document.getElementById('combo').className='combo hide';
-    if(b)b.classList.add('ng');
-    document.getElementById('msg').innerText=timeout?`⏰ 時間切れ！正解は「${cj}」`:`❌ 不正解… 正解は「${cj}」`;
-    document.getElementById('msg').style.color="#ef4444";
-  }
-  document.getElementById('nxt').className="next";
-}
-function next(){ idx++; if(idx<q.length)show(); else finish(); }
-function finish(){
-  document.getElementById('play-area').className='hide';
-  document.getElementById('res-area').className='';
-  document.getElementById('fscore').innerText=`${score} / ${q.length}`;
-  document.getElementById('maxc').innerText=`🔥 最大連続正解: ${maxCombo} コンボ`;
-}
-function share(){
-  let txt=`${words.length}語収録の英単語4択クイズで【${q.length}問中 ${score}問正解（最大${maxCombo}コンボ）】を達成しました！🔥\nあなたも挑戦してみよう👇\n${location.href}`;
-  if(navigator.share){ navigator.share({title:'英単語4択クイズ',text:txt}); }
-  else { navigator.clipboard.writeText(txt); alert('結果とURLをコピーしました！LINEやSNSに貼り付けてシェアできます✨'); }
-}
-function render(){
-  updateCnt();
-  let kw=(document.getElementById('search')?.value||'').toLowerCase();
-  let l=document.getElementById('list'); l.innerHTML="";
-  let filtered=words.filter(x=>x.e.includes(kw)||x.j.includes(kw)).slice(0,100);
-  filtered.forEach((x)=>{
