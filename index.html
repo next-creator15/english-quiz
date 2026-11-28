@@ -48,13 +48,11 @@
 </style>
 </head>
 <body>
-
 <div class="app-container">
   <div class="tabs">
-    <button id="tab-quiz" class="tab active" onclick="switchTab('quiz')">4択クイズ</button>
-    <button id="tab-manage" class="tab" onclick="switchTab('manage')">単語を追加・編集</button>
+    <button class="tab active" id="tab-quiz" onclick="switchTab('quiz')">4択クイズ</button>
+    <button class="tab" id="tab-manage" onclick="switchTab('manage')">単語を追加・編集</button>
   </div>
-
   <div id="quiz-view" class="content">
     <div id="quiz-active">
       <div class="header-info">
@@ -68,15 +66,13 @@
       <div class="feedback" id="feedback-text"></div>
       <button class="next-btn hidden" id="next-btn" onclick="nextQuestion()">次の問題へ</button>
     </div>
-
     <div id="quiz-result" class="result-box hidden">
       <h2>クイズ終了！</h2>
-      <div class="score-text" id="final-score">0 / 10</div>
+      <div class="score-text" id="final-score">10 / 10</div>
       <p id="result-comment" style="color: var(--subtext); margin-bottom: 20px;">お疲れさまでした！</p>
       <button class="next-btn" onclick="startQuiz()">もう一度挑戦する</button>
     </div>
   </div>
-
   <div id="manage-view" class="content hidden">
     <p class="note">※4択クイズを作るため、最低4単語以上登録してください。</p>
     <div class="add-form">
@@ -87,7 +83,6 @@
     <div class="word-list" id="word-list"></div>
   </div>
 </div>
-
 <script>
   const defaultWords = [
     { en: "achieve", ja: "〜を達成する" },
@@ -101,48 +96,30 @@
     { en: "knowledge", ja: "知識" },
     { en: "available", ja: "利用できる、手に入る" }
   ];
-
   let words = JSON.parse(localStorage.getItem('myVocabWords')) || defaultWords;
   let quizList = [];
   let currentIndex = 0;
   let score = 0;
   let answered = false;
 
-  function saveWords() {
-    localStorage.setItem('myVocabWords', JSON.stringify(words));
-  }
+  function saveWords() { localStorage.setItem('myVocabWords', JSON.stringify(words)); }
 
   function switchTab(tab) {
-    document.getElementById('tab-quiz').classList.remove('active');
-    document.getElementById('tab-manage').classList.remove('active');
-    if (tab === 'quiz') {
-      document.getElementById('tab-quiz').classList.add('active');
-      document.getElementById('quiz-view').classList.remove('hidden');
-      document.getElementById('manage-view').classList.add('hidden');
-      startQuiz();
-    } else {
-      document.getElementById('tab-manage').classList.add('active');
-      document.getElementById('quiz-view').classList.add('hidden');
-      document.getElementById('manage-view').classList.remove('hidden');
-      renderWordList();
-    }
+    document.getElementById('tab-quiz').classList.toggle('active', tab === 'quiz');
+    document.getElementById('tab-manage').classList.toggle('active', tab === 'manage');
+    document.getElementById('quiz-view').classList.toggle('hidden', tab !== 'quiz');
+    document.getElementById('manage-view').classList.toggle('hidden', tab !== 'manage');
+    if (tab === 'quiz') startQuiz(); else renderWordList();
   }
 
-  function shuffle(array) {
-    return array.slice().sort(() => Math.random() - 0.5);
-  }
+  function shuffle(array) { return array.slice().sort(() => Math.random() - 0.5); }
 
   function startQuiz() {
-    if (words.length < 4) {
-      alert("4択クイズを始めるには、単語を4つ以上登録してください！");
-      switchTab('manage');
-      return;
-    }
+    if (words.length < 4) { alert("単語を4つ以上登録してください！"); switchTab('manage'); return; }
     document.getElementById('quiz-active').classList.remove('hidden');
     document.getElementById('quiz-result').classList.add('hidden');
     quizList = shuffle(words).slice(0, Math.min(10, words.length));
-    currentIndex = 0;
-    score = 0;
+    currentIndex = 0; score = 0;
     showQuestion();
   }
 
@@ -154,10 +131,8 @@
     document.getElementById('question-word').textContent = current.en;
     document.getElementById('feedback-text').textContent = "";
     document.getElementById('next-btn').classList.add('hidden');
-
     const wrongChoices = shuffle(words.filter(w => w.en !== current.en)).slice(0, 3);
     const options = shuffle([current, ...wrongChoices]);
-
     const container = document.getElementById('choices-container');
     container.innerHTML = "";
     options.forEach(opt => {
@@ -172,12 +147,10 @@
   function checkAnswer(selectedBtn, isCorrect, correctJa) {
     if (answered) return;
     answered = true;
-    const buttons = document.querySelectorAll('.choice-btn');
-    buttons.forEach(btn => {
+    document.querySelectorAll('.choice-btn').forEach(btn => {
       btn.disabled = true;
       if (btn.textContent === correctJa) btn.classList.add('correct');
     });
-
     const feedback = document.getElementById('feedback-text');
     if (isCorrect) {
       score++;
@@ -194,8 +167,7 @@
 
   function nextQuestion() {
     currentIndex++;
-    if (currentIndex < quizList.length) showQuestion();
-    else showResult();
+    if (currentIndex < quizList.length) showQuestion(); else showResult();
   }
 
   function showResult() {
@@ -203,10 +175,7 @@
     document.getElementById('quiz-result').classList.remove('hidden');
     document.getElementById('final-score').textContent = `${score} / ${quizList.length}`;
     const rate = score / quizList.length;
-    let comment = "繰り返し解いて定着させましょう！";
-    if (rate === 1) comment = "完璧です！全問正解おめでとうございます🎉";
-    else if (rate >= 0.7) comment = "素晴らしい成績です！あと少しで完璧です✨";
-    document.getElementById('result-comment').textContent = comment;
+    document.getElementById('result-comment').textContent = rate === 1 ? "完璧です！全問正解おめでとうございます🎉" : rate >= 0.7 ? "素晴らしい成績です！あと少しで完璧です✨" : "繰り返し解いて定着させましょう！";
   }
 
   function renderWordList() {
@@ -221,3 +190,12 @@
   }
 
   function addWord() {
+    const en = document.getElementById('new-en').value.trim();
+    const ja = document.getElementById('new-ja').value.trim();
+    if (!en || !ja) return alert("英単語と意味の両方を入力してください。");
+    words.unshift({ en, ja }); saveWords();
+    document.getElementById('new-en').value = ""; document.getElementById('new-ja').value = "";
+    renderWordList();
+  }
+
+  function deleteWord(idx) {
